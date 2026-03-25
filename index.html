@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDM邮件模板预览 & 编辑器 — AI 编程作品</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📧</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: #1a1a2e;
+            margin-bottom: 24px;
+            padding: 28px 20px 24px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            color: #1a1a2e;
+        }
+
+        .header h1 .header-icon {
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .header-subtitle {
+            font-size: 13px;
+            color: #8892a4;
+            margin-bottom: 18px;
+        }
+
+        .header-subtitle a {
+            color: #3b5998;
+            text-decoration: none;
+        }
+
+        .header-subtitle a:hover {
+            text-decoration: underline;
+        }
+
+        .header-features {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .header-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: #f8f9fb;
+            border-radius: 10px;
+            border: 1px solid #eef0f4;
+            transition: all 0.2s;
+        }
+
+        .header-feature:hover {
+            background: #f0f3ff;
+            border-color: #d0d8ff;
+            transform: translateY(-1px);
+        }
+
+        .feature-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .feature-icon.preview {
+            background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+        }
+
+        .feature-icon.edit {
+            background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+        }
+
+        .feature-icon.ai {
+            background: linear-gradient(135deg, #f0fdf4, #bbf7d0);
+        }
+
+        .feature-info {
+            text-align: left;
+        }
+
+        .feature-info .feature-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 2px;
+        }
+
+        .feature-info .feature-desc {
+            font-size: 12px;
+            color: #8892a4;
+            line-height: 1.4;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 15px;
+            color: #1a1a2e;
+            margin-bottom: 12px;
+            padding-bottom: 0;
+            border-bottom: none;
+            font-weight: 600;
+        }
+
+        .folder {
+            margin-bottom: 20px;
+        }
+
+        .folder-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #3b5998;
+            margin-bottom: 4px;
+            cursor: pointer;
+            padding: 8px 10px;
+            border-radius: 8px;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .folder-title:hover {
+            background: #f4f6f9;
+        }
+
+        .folder-title-text::before {
+            content: '📁 ';
+            margin-right: 4px;
+        }
+
+        .subfolder {
+            margin-left: 12px;
+            margin-top: 4px;
+            margin-bottom: 4px;
+        }
+
+        .subfolder-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #7c5cbf;
+            margin-bottom: 4px;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .subfolder-title:hover {
+            background: #f8f5ff;
+        }
+
+        .subfolder-title-text::before {
+            content: '📂 ';
+            margin-right: 4px;
+        }
+
+        .subfolder-toggle {
+            font-size: 12px;
+            color: #bbb;
+            transition: transform 0.2s;
+            font-weight: bold;
+        }
+
+        .subfolder-title.collapsed .subfolder-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .subfolder-content {
+            max-height: 1000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            opacity: 1;
+        }
+
+        .subfolder-content.collapsed {
+            max-height: 0;
+            opacity: 0;
+        }
+
+        .folder-toggle {
+            font-size: 14px;
+            color: #bbb;
+            transition: transform 0.2s;
+            font-weight: bold;
+        }
+
+        .folder-title.collapsed .folder-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .folder-content {
+            max-height: 2000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            opacity: 1;
+        }
+
+        .folder-content.collapsed {
+            max-height: 0;
+            opacity: 0;
+        }
+
+        .file-list {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .folder-count {
+            font-size: 11px;
+            color: #b0b8c9;
+            font-weight: normal;
+            margin-left: 6px;
+        }
+
+        .file-item {
+            padding: 7px 10px;
+            margin-bottom: 2px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #555;
+            transition: all 0.2s;
+            border-left: 2px solid transparent;
+        }
+
+        .file-item:hover {
+            background: #f4f6f9;
+            border-left-color: #3b5998;
+            transform: translateX(2px);
+        }
+
+        .file-item.active {
+            background: #eef1fb;
+            color: #3b5998;
+            font-weight: 600;
+            border-left-color: #3b5998;
+        }
+
+        .preview-container {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 200px);
+        }
+
+        .preview-header {
+            padding: 12px 16px;
+            background: #fafbfc;
+            color: #1a1a2e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .preview-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f0f2f5;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            background: #e4e7ec;
+            transform: translateY(-1px);
+        }
+
+        .btn.active {
+            background: #3b5998;
+            color: white;
+            box-shadow: 0 2px 6px rgba(59,89,152,0.3);
+        }
+
+        /* 链接预览弹窗 */
+        .link-preview-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .link-preview-modal.show {
+            display: flex;
+        }
+
+        .link-preview-content {
+            background: white;
+            border-radius: 8px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.2s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .link-preview-header {
+            padding: 16px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .link-preview-info { flex: 1; min-width: 0; }
+        .link-preview-info h3 { margin: 0 0 6px 0; color: #333; font-size: 14px; font-weight: 600; }
+        .link-preview-url { font-size: 12px; color: #3b5998; word-break: break-all; line-height: 1.4; }
+
+        .link-preview-close {
+            background: transparent; color: #999; border: none; padding: 4px; cursor: pointer;
+            font-size: 20px; line-height: 1; width: 24px; height: 24px; border-radius: 4px; flex-shrink: 0; transition: all 0.2s;
+        }
+        .link-preview-close:hover { background: #f0f0f0; color: #333; }
+        .link-preview-iframe { flex: 1; border: none; width: 100%; min-height: 400px; max-height: calc(80vh - 80px); }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+            background: #333; color: #fff; padding: 12px 28px; border-radius: 8px;
+            font-size: 14px; z-index: 99999; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .preview-frame {
+            flex: 1;
+            border: none;
+            width: 100%;
+            background: #f7f8fa;
+        }
+
+        .search-box { margin-bottom: 12px; }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e4e7ec;
+            border-radius: 8px;
+            font-size: 12px;
+            transition: border-color 0.2s;
+            background: #f8f9fb;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #3b5998;
+            background: white;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d0d5dd; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #98a2b3; }
+
+        @media (max-width: 1024px) {
+            .main-content { grid-template-columns: 240px 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .main-content { grid-template-columns: 1fr; }
+            .sidebar { max-height: 280px; }
+            .preview-container { height: 600px; }
+            .header-features { flex-direction: column; align-items: center; gap: 12px; }
+            .link-preview-content { width: 95%; max-height: 90vh; }
+            .link-preview-iframe { min-height: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="header-icon">📧</span>EDM 邮件模板预览 & 编辑器</h1>
+            <div class="header-subtitle">
+                AI 编程作品演示 — 使用 CodeBuddy AI 辅助开发 · 纯前端实现
+            </div>
+            <div class="header-features">
+                <div class="header-feature">
+                    <div class="feature-icon preview">👁️</div>
+                    <div class="feature-info">
+                        <div class="feature-title">实时预览</div>
+                        <div class="feature-desc">选择文件即时渲染，查看邮件主题与链接</div>
+                    </div>
+                </div>
+                <div class="header-feature">
+                    <div class="feature-icon edit">✏️</div>
+                    <div class="feature-info">
+                        <div class="feature-title">在线编辑</div>
+                        <div class="feature-desc">可视化修改文案、超链接，所见即所得</div>
+                    </div>
+                </div>
+                <div class="header-feature">
+                    <div class="feature-icon ai">🤖</div>
+                    <div class="feature-info">
+                        <div class="feature-title">AI 辅助</div>
+                        <div class="feature-desc">全程使用 AI 编程助手开发完成</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- 侧边栏 -->
+            <div class="sidebar">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h2 style="margin: 0;">邮件文件</h2>
+                    <div style="display: flex; gap: 4px;">
+                        <button class="btn" id="toggleAllBtn" style="background: #eef1fb; color: #3b5998; font-size: 11px; padding: 4px 8px;">展开全部</button>
+                    </div>
+                </div>
+                
+                <div id="folderStats" style="font-size: 11px; color: #8892a4; margin-bottom: 10px; padding: 6px 10px; background: #f8f9fb; border-radius: 6px; text-align: center;"></div>
+                
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 搜索邮件文件...">
+                </div>
+
+                <div id="fileTree"></div>
+            </div>
+
+            <!-- 预览区域 -->
+            <div class="preview-container">
+                <div class="preview-header">
+                    <h3 id="currentFile">未选择文件</h3>
+                    <div class="preview-actions">
+                        <button class="btn" id="editModeBtn">✏️ 编辑模式</button>
+                        <button class="btn" id="saveBtn" style="display: none;">💾 保存更改</button>
+                        <button class="btn" id="refreshBtn">🔄 刷新</button>
+                    </div>
+                </div>
+                <!-- 邮件主题显示区域 -->
+                <div id="emailSubject" style="display: none; padding: 10px 16px; background: #fafbfc; border-bottom: 1px solid #eef0f4;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+                        <div style="font-size: 11px; color: #8892a4; font-weight: 500;">📧 邮件主题</div>
+                        <button id="editSubjectBtn" class="btn" style="font-size: 11px; padding: 2px 8px; background: #eef1fb; color: #3b5998;" title="编辑邮件主题">✏️ 编辑</button>
+                    </div>
+                    <!-- 显示模式 -->
+                    <div id="emailSubjectText" style="font-size: 13px; color: #3b5998; font-weight: 600; line-height: 1.4;"></div>
+                    <!-- 编辑模式 -->
+                    <div id="emailSubjectEditArea" style="display: none;">
+                        <input id="emailSubjectInput" type="text" style="width: 100%; padding: 6px 10px; border: 2px solid #3b5998; border-radius: 6px; font-size: 13px; font-weight: 600; color: #333; box-sizing: border-box; outline: none; background: #fff;" placeholder="输入邮件主题...">
+                        <div style="display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end;">
+                            <button id="cancelSubjectBtn" class="btn" style="font-size: 11px; padding: 3px 10px;">取消</button>
+                            <button id="saveSubjectBtn" class="btn" style="font-size: 11px; padding: 3px 10px; background: #3b5998; color: white;">确认修改</button>
+                        </div>
+                    </div>
+                </div>
+                <iframe id="previewFrame" class="preview-frame" srcdoc="
+                    <div style='display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #b0b8c9;'>
+                        <svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>
+                            <path d='M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z'></path>
+                            <polyline points='22,6 12,13 2,6'></polyline>
+                        </svg>
+                        <h3 style='margin: 20px 0 8px; font-size: 16px; color: #8892a4; font-weight: 500;'>选择文件开始预览</h3>
+                        <p style='font-size: 13px; color: #b0b8c9;'>从左侧列表中选择邮件模板</p>
+                    </div>
+                "></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- 链接预览弹窗 -->
+    <div class="link-preview-modal" id="linkPreviewModal">
+        <div class="link-preview-content">
+            <div class="link-preview-header">
+                <div class="link-preview-info">
+                    <h3>🔗 链接预览</h3>
+                    <div class="link-preview-url" id="linkPreviewUrl"></div>
+                </div>
+                <button class="link-preview-close" id="closeLinkPreview" title="关闭">×</button>
+            </div>
+            <iframe class="link-preview-iframe" id="linkPreviewIframe"></iframe>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let currentFilePath = '';
+        let isEditMode = false;
+        let originalHtmlContent = '';
+
+        // 获取 URL 中的认证参数（用于 EdgeOne Pages 预览链接）
+        function getAuthParams() {
+            const params = new URLSearchParams(window.location.search);
+            const authParams = new URLSearchParams();
+            if (params.has('eo_token')) authParams.set('eo_token', params.get('eo_token'));
+            if (params.has('eo_time')) authParams.set('eo_time', params.get('eo_time'));
+            return authParams.toString();
+        }
+
+        // 带认证参数的 fetch 请求
+        function authFetch(url) {
+            const auth = getAuthParams();
+            const separator = url.includes('?') ? '&' : '?';
+            const fullUrl = auth ? url + separator + auth : url;
+            return fetch(fullUrl);
+        }
+
+        // Toast 提示
+        function showToast(msg, duration = 2000) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), duration);
+        }
+
+        // 加载文件列表（从静态 JSON）
+        async function loadFiles() {
+            try {
+                const response = await authFetch('files.json');
+                const files = await response.json();
+                renderFileTree(files);
+            } catch (error) {
+                console.error('加载文件列表失败:', error);
+                const fileTree = document.getElementById('fileTree');
+                fileTree.innerHTML = '<div style="padding: 20px; text-align: center; color: #ff6b6b;"><div style="font-size: 48px; margin-bottom: 10px;">⚠️<\/div><div style="font-size: 14px; margin-bottom: 10px;">无法加载文件列表<\/div><div style="font-size: 12px; color: #999;">请检查 files.json 是否存在<\/div><\/div>';
+            }
+        }
+
+        // 渲染文件树（适配新的 JSON 结构：英文路径 + 中文显示名）
+        function renderFileTree(filesData) {
+            const fileTree = document.getElementById('fileTree');
+            fileTree.innerHTML = '';
+
+            let totalFolders = 0;
+            let totalSubfolders = 0;
+            let totalFiles = 0;
+
+            for (const [folderKey, folderData] of Object.entries(filesData)) {
+                const folderDisplayName = folderData.displayName || folderKey;
+                const directFilesCount = folderData.files ? folderData.files.length : 0;
+                const subfolderFilesCount = folderData.subfolders ? 
+                    Object.values(folderData.subfolders).reduce((sum, sf) => sum + (sf.files ? sf.files.length : 0), 0) : 0;
+                const totalCount = directFilesCount + subfolderFilesCount;
+
+                if (totalCount === 0) continue;
+
+                totalFolders++;
+                totalFiles += totalCount;
+                if (folderData.subfolders) {
+                    totalSubfolders += Object.keys(folderData.subfolders).length;
+                }
+
+                const folderDiv = document.createElement('div');
+                folderDiv.className = 'folder';
+
+                const folderTitle = document.createElement('div');
+                folderTitle.className = 'folder-title';
+
+                const folderTitleText = document.createElement('span');
+                folderTitleText.className = 'folder-title-text';
+                folderTitleText.textContent = folderDisplayName;
+
+                const folderCount = document.createElement('span');
+                folderCount.className = 'folder-count';
+                folderCount.textContent = '(' + totalCount + ')';
+                folderTitleText.appendChild(folderCount);
+
+                const folderToggle = document.createElement('span');
+                folderToggle.className = 'folder-toggle';
+                folderToggle.textContent = '▼';
+
+                folderTitle.appendChild(folderTitleText);
+                folderTitle.appendChild(folderToggle);
+
+                const folderContent = document.createElement('div');
+                folderContent.className = 'folder-content';
+
+                // 渲染直接文件
+                if (folderData.files && folderData.files.length > 0) {
+                    const fileUl = document.createElement('ul');
+                    fileUl.className = 'file-list';
+                    fileUl.style.marginLeft = '15px';
+
+                    folderData.files.forEach(fileObj => {
+                        const fileName = typeof fileObj === 'string' ? fileObj : fileObj.name;
+                        const fileDisplayName = typeof fileObj === 'string' ? fileObj.replace('.html', '') : (fileObj.displayName || fileObj.name.replace('.html', ''));
+                        
+                        const fileLi = document.createElement('li');
+                        fileLi.className = 'file-item';
+                        fileLi.textContent = fileDisplayName;
+                        fileLi.dataset.folder = folderKey;
+                        fileLi.dataset.subfolder = '';
+                        fileLi.dataset.file = fileName;
+                        fileLi.dataset.displayName = fileDisplayName;
+                        fileLi.onclick = (e) => {
+                            e.stopPropagation();
+                            loadPreview(folderKey, '', fileName, fileDisplayName, e);
+                        };
+                        fileUl.appendChild(fileLi);
+                    });
+
+                    folderContent.appendChild(fileUl);
+                }
+
+                // 渲染子文件夹
+                if (folderData.subfolders && Object.keys(folderData.subfolders).length > 0) {
+                    for (const [subfolderKey, subfolderData] of Object.entries(folderData.subfolders)) {
+                        const subfolderDisplayName = subfolderData.displayName || subfolderKey;
+                        const subfolderFiles = subfolderData.files || [];
+                        
+                        const subfolderDiv = document.createElement('div');
+                        subfolderDiv.className = 'subfolder';
+
+                        const subfolderTitle = document.createElement('div');
+                        subfolderTitle.className = 'subfolder-title';
+
+                        const subfolderTitleText = document.createElement('span');
+                        subfolderTitleText.className = 'subfolder-title-text';
+                        subfolderTitleText.textContent = subfolderDisplayName;
+
+                        const subfolderCount = document.createElement('span');
+                        subfolderCount.className = 'folder-count';
+                        subfolderCount.textContent = '(' + subfolderFiles.length + ')';
+                        subfolderTitleText.appendChild(subfolderCount);
+
+                        const subfolderToggle = document.createElement('span');
+                        subfolderToggle.className = 'subfolder-toggle';
+                        subfolderToggle.textContent = '▼';
+
+                        subfolderTitle.appendChild(subfolderTitleText);
+                        subfolderTitle.appendChild(subfolderToggle);
+
+                        const subfolderContent = document.createElement('div');
+                        subfolderContent.className = 'subfolder-content';
+
+                        const subFileUl = document.createElement('ul');
+                        subFileUl.className = 'file-list';
+                        subFileUl.style.marginLeft = '15px';
+
+                        subfolderFiles.forEach(fileObj => {
+                            const fileName = typeof fileObj === 'string' ? fileObj : fileObj.name;
+                            const fileDisplayName = typeof fileObj === 'string' ? fileObj.replace('.html', '') : (fileObj.displayName || fileObj.name.replace('.html', ''));
+                            
+                            const fileLi = document.createElement('li');
+                            fileLi.className = 'file-item';
+                            fileLi.textContent = fileDisplayName;
+                            fileLi.dataset.folder = folderKey;
+                            fileLi.dataset.subfolder = subfolderKey;
+                            fileLi.dataset.file = fileName;
+                            fileLi.dataset.displayName = fileDisplayName;
+                            fileLi.onclick = (e) => {
+                                e.stopPropagation();
+                                loadPreview(folderKey, subfolderKey, fileName, fileDisplayName, e);
+                            };
+                            subFileUl.appendChild(fileLi);
+                        });
+
+                        subfolderContent.appendChild(subFileUl);
+
+                        subfolderTitle.onclick = (e) => {
+                            e.stopPropagation();
+                            toggleFolder(subfolderTitle, subfolderContent);
+                        };
+
+                        subfolderDiv.appendChild(subfolderTitle);
+                        subfolderDiv.appendChild(subfolderContent);
+                        folderContent.appendChild(subfolderDiv);
+                    }
+                }
+
+                folderTitle.onclick = () => toggleFolder(folderTitle, folderContent);
+
+                folderDiv.appendChild(folderTitle);
+                folderDiv.appendChild(folderContent);
+                fileTree.appendChild(folderDiv);
+            }
+
+            const statsDiv = document.getElementById('folderStats');
+            statsDiv.textContent = '📊 ' + totalFolders + ' 个分类 | ' + totalFiles + ' 个邮件模板';
+        }
+
+        function toggleFolder(titleElement, contentElement) {
+            titleElement.classList.toggle('collapsed');
+            contentElement.classList.toggle('collapsed');
+        }
+
+        // 全部展开/折叠
+        let allFoldersCollapsed = false;
+        document.getElementById('toggleAllBtn').addEventListener('click', () => {
+            const toggleBtn = document.getElementById('toggleAllBtn');
+            const allTitles = document.querySelectorAll('.folder-title, .subfolder-title');
+            const allContents = document.querySelectorAll('.folder-content, .subfolder-content');
+
+            allFoldersCollapsed = !allFoldersCollapsed;
+
+            if (allFoldersCollapsed) {
+                allTitles.forEach(title => title.classList.add('collapsed'));
+                allContents.forEach(content => content.classList.add('collapsed'));
+                toggleBtn.textContent = '展开全部';
+            } else {
+                allTitles.forEach(title => title.classList.remove('collapsed'));
+                allContents.forEach(content => content.classList.remove('collapsed'));
+                toggleBtn.textContent = '折叠全部';
+            }
+        });
+
+        // 加载预览
+        async function loadPreview(folder, subfolder, file, displayName, event) {
+            const filePath = subfolder ? 
+                'templates/' + folder + '/' + subfolder + '/' + file : 
+                'templates/' + folder + '/' + file;
+            currentFilePath = filePath;
+
+            document.querySelectorAll('.file-item').forEach(item => item.classList.remove('active'));
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+
+            document.getElementById('currentFile').textContent = displayName || file.replace('.html', '');
+
+            const iframe = document.getElementById('previewFrame');
+
+            iframe.srcdoc = '<div style="display: flex; align-items: center; justify-content: center; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #8892a4;"><div style="text-align: center;"><div style="font-size: 36px; margin-bottom: 16px;">⏳<\/div><div style="font-size: 15px; font-weight: 500;">加载中...<\/div><\/div><\/div>';
+
+            try {
+                const response = await authFetch(filePath);
+                if (!response.ok) throw new Error('HTTP error! status: ' + response.status);
+
+                const htmlContent = await response.text();
+
+                // 提取邮件主题
+                const titleMatch = htmlContent.match(/<title[^>]*>(.*?)<\/title>/i);
+                const emailSubject = titleMatch ? titleMatch[1].trim() : '未找到邮件主题';
+
+                const subjectDiv = document.getElementById('emailSubject');
+                const subjectText = document.getElementById('emailSubjectText');
+                subjectText.textContent = emailSubject;
+                subjectDiv.style.display = 'block';
+
+                const wrappedHTML = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>' + file + '<\/title><style>body { margin: 0; padding: 20px; background: #f7f8fa; }<\/style><\/head><body>' + htmlContent + '<\/body><\/html>';
+
+                iframe.srcdoc = wrappedHTML;
+                originalHtmlContent = htmlContent;
+
+                // 退出编辑模式
+                if (isEditMode) {
+                    isEditMode = false;
+                    document.getElementById('editModeBtn').textContent = '✏️ 编辑模式';
+                    document.getElementById('editModeBtn').classList.remove('active');
+                    document.getElementById('saveBtn').style.display = 'none';
+                }
+
+            } catch (error) {
+                document.getElementById('emailSubject').style.display = 'none';
+                iframe.srcdoc = '<div style="display: flex; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; color: #ff6b6b;"><div style="text-align: center;"><div style="font-size: 48px; margin-bottom: 20px;">❌<\/div><div style="font-size: 18px; margin-bottom: 10px;">文件加载失败<\/div><div style="font-size: 13px; color: #666;">' + error.message + '<\/div><\/div><\/div>';
+            }
+        }
+
+        // 刷新预览
+        document.getElementById('refreshBtn').onclick = () => {
+            if (currentFilePath) {
+                const parts = currentFilePath.replace('templates/', '').split('/');
+                const folder = parts[0];
+                const subfolder = parts.length === 3 ? parts[1] : '';
+                const file = parts[parts.length - 1];
+                const activeItem = document.querySelector('.file-item.active');
+                const displayName = activeItem ? activeItem.dataset.displayName : '';
+                loadPreview(folder, subfolder, file, displayName, { target: activeItem });
+            }
+        };
+
+        // 搜索功能
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+
+            document.querySelectorAll('.folder').forEach(folderDiv => {
+                const folderTitle = folderDiv.querySelector('.folder-title');
+                const folderContent = folderDiv.querySelector('.folder-content');
+                let hasVisibleFiles = false;
+
+                folderDiv.querySelectorAll('.file-item').forEach(item => {
+                    const fileName = item.textContent.toLowerCase();
+                    if (fileName.includes(searchTerm)) {
+                        item.style.display = 'block';
+                        hasVisibleFiles = true;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+
+                if (searchTerm && hasVisibleFiles) {
+                    folderTitle.classList.remove('collapsed');
+                    folderContent.classList.remove('collapsed');
+                }
+            });
+        });
+
+        // 初始化
+        loadFiles();
+
+        // 编辑模式
+        document.getElementById('editModeBtn').addEventListener('click', function() {
+            isEditMode = !isEditMode;
+            const editBtn = this;
+            const saveBtn = document.getElementById('saveBtn');
+            const iframe = document.getElementById('previewFrame');
+
+            if (isEditMode) {
+                editBtn.textContent = '👁️ 预览模式';
+                editBtn.classList.add('active');
+                saveBtn.style.display = 'inline-block';
+
+                try {
+                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    iframeDoc.body.contentEditable = true;
+                    iframeDoc.body.style.outline = '2px dashed #3b5998';
+
+                    const editHint = iframeDoc.createElement('div');
+                    editHint.id = 'editModeHint';
+                    editHint.style.cssText = 'position: fixed; top: 10px; right: 10px; background: #3b5998; color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; z-index: 9999; box-shadow: 0 4px 12px rgba(59,89,152,0.3);';
+                    editHint.textContent = '✏️ 编辑模式已启用 (双击链接可编辑)';
+                    iframeDoc.body.appendChild(editHint);
+
+                    // 为链接添加双击编辑功能
+                    const allLinks = iframeDoc.querySelectorAll('a[href]');
+                    allLinks.forEach(link => {
+                        link.style.cursor = 'pointer';
+                        link.style.outline = '1px dashed #3b5998';
+                        link.setAttribute('data-edit-link', 'true');
+                        link.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); });
+                        link.addEventListener('dblclick', function(e) {
+                            e.preventDefault(); e.stopPropagation();
+                            showLinkEditor(this);
+                        });
+                    });
+                } catch (e) {
+                    console.error('Failed to enable edit mode:', e);
+                    showToast('⚠️ 请先选择一个文件');
+                    isEditMode = false;
+                    editBtn.textContent = '✏️ 编辑模式';
+                    editBtn.classList.remove('active');
+                    saveBtn.style.display = 'none';
+                }
+            } else {
+                editBtn.textContent = '✏️ 编辑模式';
+                editBtn.classList.remove('active');
+                saveBtn.style.display = 'none';
+
+                try {
+                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    iframeDoc.body.contentEditable = false;
+                    iframeDoc.body.style.outline = 'none';
+                    const editHint = iframeDoc.getElementById('editModeHint');
+                    if (editHint) editHint.remove();
+                    const editedLinks = iframeDoc.querySelectorAll('a[data-edit-link]');
+                    editedLinks.forEach(link => {
+                        link.style.outline = '';
+                        link.removeAttribute('data-edit-link');
+                    });
+                    const linkEditor = iframeDoc.getElementById('linkEditorPopup');
+                    if (linkEditor) linkEditor.remove();
+                } catch (e) {}
+            }
+        });
+
+        // 保存（演示模式：仅提示）
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            showToast('✅ 编辑内容已在当前会话中保存（在线演示模式）');
+        });
+
+        // 链接编辑弹窗
+        function showLinkEditor(linkElement) {
+            const iframe = document.getElementById('previewFrame');
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+
+            const existing = iframeDoc.getElementById('linkEditorPopup');
+            if (existing) existing.remove();
+
+            const currentHref = linkElement.getAttribute('href') || '';
+            const currentText = linkElement.textContent || '';
+
+            const popup = iframeDoc.createElement('div');
+            popup.id = 'linkEditorPopup';
+            popup.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; display: flex; align-items: center; justify-content: center;';
+            popup.innerHTML = '<div style="background: white; border-radius: 12px; padding: 24px; width: 460px; max-width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); font-family: -apple-system, BlinkMacSystemFont, sans-serif;">' +
+                '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">' +
+                '<h3 style="margin: 0; font-size: 16px; color: #333;">🔗 编辑链接<\/h3>' +
+                '<button id="linkEditorClose" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #999; padding: 0; line-height: 1;">&times;<\/button>' +
+                '<\/div>' +
+                '<div style="margin-bottom: 16px;">' +
+                '<label style="display: block; font-size: 13px; color: #666; margin-bottom: 6px; font-weight: 600;">链接文字<\/label>' +
+                '<input id="linkEditorText" type="text" value="' + currentText.replace(/"/g, '&quot;') + '" style="width: 100%; padding: 10px 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; box-sizing: border-box;" \/>' +
+                '<\/div>' +
+                '<div style="margin-bottom: 20px;">' +
+                '<label style="display: block; font-size: 13px; color: #666; margin-bottom: 6px; font-weight: 600;">链接地址 (URL)<\/label>' +
+                '<input id="linkEditorUrl" type="text" value="' + currentHref.replace(/"/g, '&quot;') + '" style="width: 100%; padding: 10px 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; box-sizing: border-box;" \/>' +
+                '<\/div>' +
+                '<div style="display: flex; gap: 10px; justify-content: flex-end;">' +
+                '<button id="linkEditorCancel" style="padding: 8px 20px; border: 2px solid #e0e0e0; border-radius: 8px; background: white; color: #666; font-size: 14px; cursor: pointer;">取消<\/button>' +
+                '<button id="linkEditorSave" style="padding: 8px 20px; border: none; border-radius: 8px; background: #3b5998; color: white; font-size: 14px; cursor: pointer; font-weight: 600;">确认修改<\/button>' +
+                '<\/div>' +
+                '<\/div>';
+
+            iframeDoc.body.appendChild(popup);
+
+            const urlInput = iframeDoc.getElementById('linkEditorUrl');
+            urlInput.focus();
+
+            iframeDoc.getElementById('linkEditorSave').addEventListener('click', () => {
+                const newText = iframeDoc.getElementById('linkEditorText').value.trim();
+                const newUrl = urlInput.value.trim();
+                if (newUrl) linkElement.setAttribute('href', newUrl);
+                if (newText) linkElement.textContent = newText;
+                popup.remove();
+                showToast('✅ 链接已修改');
+            });
+
+            iframeDoc.getElementById('linkEditorCancel').addEventListener('click', () => popup.remove());
+            iframeDoc.getElementById('linkEditorClose').addEventListener('click', () => popup.remove());
+            popup.addEventListener('click', (e) => { if (e.target === popup) popup.remove(); });
+        }
+
+        // 邮件主题编辑功能
+        document.getElementById('editSubjectBtn').addEventListener('click', function() {
+            const subjectText = document.getElementById('emailSubjectText');
+            const editArea = document.getElementById('emailSubjectEditArea');
+            const input = document.getElementById('emailSubjectInput');
+            
+            input.value = subjectText.textContent;
+            subjectText.style.display = 'none';
+            editArea.style.display = 'block';
+            this.style.display = 'none';
+            input.focus();
+            input.select();
+        });
+        
+        document.getElementById('cancelSubjectBtn').addEventListener('click', function() {
+            const subjectText = document.getElementById('emailSubjectText');
+            const editArea = document.getElementById('emailSubjectEditArea');
+            const editBtn = document.getElementById('editSubjectBtn');
+            
+            editArea.style.display = 'none';
+            subjectText.style.display = 'block';
+            editBtn.style.display = 'inline-block';
+        });
+        
+        document.getElementById('saveSubjectBtn').addEventListener('click', function() {
+            const input = document.getElementById('emailSubjectInput');
+            const subjectText = document.getElementById('emailSubjectText');
+            const editArea = document.getElementById('emailSubjectEditArea');
+            const editBtn = document.getElementById('editSubjectBtn');
+            const newSubject = input.value.trim();
+            
+            if (!newSubject) {
+                showToast('⚠️ 邮件主题不能为空');
+                return;
+            }
+            
+            // 更新显示
+            subjectText.textContent = newSubject;
+            editArea.style.display = 'none';
+            subjectText.style.display = 'block';
+            editBtn.style.display = 'inline-block';
+            
+            // 同步更新 originalHtmlContent 中的 title 标签
+            const titleRegex = /(<title[^>]*>)(.*?)(<\/title>)/i;
+            if (originalHtmlContent.match(titleRegex)) {
+                originalHtmlContent = originalHtmlContent.replace(titleRegex, '$1' + newSubject + '$3');
+            }
+            
+            showToast('✅ 邮件主题已修改（在线演示模式）');
+        });
+        
+        document.getElementById('emailSubjectInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('saveSubjectBtn').click();
+            } else if (e.key === 'Escape') {
+                document.getElementById('cancelSubjectBtn').click();
+            }
+        });
+        
+        // 链接预览功能
+        function setupLinkPreview() {
+            const iframe = document.getElementById('previewFrame');
+
+            iframe.addEventListener('load', function() {
+                try {
+                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    const links = iframeDoc.querySelectorAll('a[href]');
+                    links.forEach(link => {
+                        link.addEventListener('click', function(e) {
+                            const href = this.getAttribute('href');
+                            if (href && (href.startsWith('http://') || href.startsWith('https://'))) {
+                                e.preventDefault();
+                                showLinkPreview(href);
+                            }
+                        });
+                    });
+                } catch (e) {}
+            });
+        }
+
+        function showLinkPreview(url) {
+            const modal = document.getElementById('linkPreviewModal');
+            const iframe = document.getElementById('linkPreviewIframe');
+            const urlDisplay = document.getElementById('linkPreviewUrl');
+            urlDisplay.textContent = url;
+            iframe.src = url;
+            modal.classList.add('show');
+        }
+
+        document.getElementById('closeLinkPreview').addEventListener('click', function() {
+            document.getElementById('linkPreviewModal').classList.remove('show');
+            document.getElementById('linkPreviewIframe').src = '';
+        });
+
+        document.getElementById('linkPreviewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('show');
+                document.getElementById('linkPreviewIframe').src = '';
+            }
+        });
+
+        setupLinkPreview();
+    </script>
+</body>
+</html>

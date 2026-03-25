@@ -1,0 +1,34 @@
+{
+  "co-promotion": {
+    "displayName": "合作推广",
+    "files": [
+      {"name": "ai-model-cooperation.html", "displayName": "AI大模型合作推广"},
+      {"name": "devtool-cooperation.html", "displayName": "开发者工具链合作邀请"}
+    ],
+    "subfolders": {}
+  },
+  "event-promotion": {
+    "displayName": "活动推广",
+    "files": [
+      {"name": "cloud-dev-conference-2026.html", "displayName": "2026云开发者大会邀请函"},
+      {"name": "serverless-salon.html", "displayName": "Serverless技术沙龙"}
+    ],
+    "subfolders": {}
+  },
+  "hot-marketing": {
+    "displayName": "热点营销",
+    "files": [
+      {"name": "aigc-free-trial.html", "displayName": "AIGC创作工具限免体验"},
+      {"name": "spring-festival-ai.html", "displayName": "春节AI红包封面活动"}
+    ],
+    "subfolders": {}
+  },
+  "product-update": {
+    "displayName": "产品更新",
+    "files": [
+      {"name": "edgeone-upgrade.html", "displayName": "EdgeOne加速全新升级"},
+      {"name": "tdsql-major-update.html", "displayName": "云数据库TDSQL重大更新"}
+    ],
+    "subfolders": {}
+  }
+}
